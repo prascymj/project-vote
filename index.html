@@ -2,45 +2,535 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>การโหวตปิดแล้ว — RAISE-2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#EAF4F1">
+<title>Popular Vote | RAISE-2 Final Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f4f6fb; --card: #ffffff; --ink: #1e293b; --muted: #64748b;
-    --line: #e2e8f0; --brand: #4f46e5;
+    --sky: #2A9D8F; --pri: #1F7A6D; --pri-2: #17635A; --tint: #E8F4F1; --tint-2: #C9E6DF; --title: #1D2124; --ink: #15181A;
+    --text: #26282B; --muted: #686B70; --line: #E2E4E6; --line-2: #CDD1D4; --bg: #F5F6F6; --white: #fff;
+    --ok: #2E6B3F; --err: #B3261E;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Tahoma, sans-serif;
-    background: var(--bg); color: var(--ink); line-height: 1.6;
-    min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    padding: 24px 14px;
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 16px/1.55 "IBM Plex Sans Thai", "Sarabun", "Thonburi", "Noto Sans Thai", system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+
+  /* hero */
+  .hero { background: #EAF4F1; color: var(--title); padding: 28px 20px 64px; border-top: 4px solid var(--sky); border-bottom: 1px solid var(--line); }
+  .hero .in { max-width: 640px; margin: 0 auto; position: relative; z-index: 1; }
+  .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--pri); font-weight: 600; }
+  .hero h1 { margin: 6px 0 4px; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+  .hero p { margin: 0; color: var(--muted); font-size: 15px; }
+  .rules { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .rules span { border: 1px solid var(--line-2); background: #fff; border-radius: 2px; padding: 2px 10px; font-size: 13px; color: var(--text); }
+
+  main { max-width: 640px; margin: -40px auto 0; padding: 0 14px 140px; position: relative; z-index: 2; }
+  .panel { background: var(--white); border: 1px solid var(--line); border-radius: 4px; margin-bottom: 14px; }
+  .panel-h { display: flex; align-items: center; gap: 12px; padding: 16px 18px 0; }
+  .step { width: 28px; height: 28px; flex: 0 0 auto; border: 1px solid var(--tint-2); background: var(--tint); color: var(--pri-2); border-radius: 2px;
+          display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  .panel.done-step .step { background: var(--pri); border-color: var(--pri); color: #fff; }
+  .panel-h h2 { margin: 0; font-size: 18px; font-weight: 600; color: var(--title); }
+  .panel-h .sub { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .panel-b { padding: 14px 18px 18px; }
+
+  .field { margin-top: 10px; }
+  .field label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+  .field label small { color: var(--muted); font-weight: 400; }
+  .inp { width: 100%; height: 48px; border: 1px solid var(--line-2); border-radius: 3px; padding: 0 14px; background: #fff; font-size: 17px; }
+  .inp:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 3px var(--tint); }
+  .inp.good { border-color: var(--ok); }
+  .inp.bad { border-color: var(--err); }
+  .note { font-size: 13px; margin-top: 6px; min-height: 20px; color: var(--muted); }
+  .note.good { color: var(--ok); } .note.bad { color: var(--err); }
+
+  /* project list */
+  .search { position: relative; margin-bottom: 12px; }
+  .search .inp { padding-left: 40px; height: 44px; font-size: 16px; }
+  .search svg { position: absolute; left: 13px; top: 13px; }
+  .list { display: grid; gap: 8px; }
+  .proj { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line);
+          border-radius: 3px; padding: 10px 12px; cursor: pointer; min-height: 56px; transition: border-color .12s, background .12s; }
+  .proj:hover { border-color: var(--line-2); }
+  .proj .no { flex: 0 0 auto; width: 40px; height: 36px; display: grid; place-items: center; border-right: 1px solid var(--line);
+              margin: -2px 0; padding-right: 10px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 15px; }
+  .proj .nm { flex: 1; font-size: 16px; font-weight: 500; color: var(--ink); line-height: 1.35; }
+  .proj .mark { flex: 0 0 auto; width: 30px; height: 30px; border: 1px solid var(--line-2); border-radius: 2px; display: grid; place-items: center;
+                font-weight: 700; font-size: 15px; color: transparent; }
+  .proj.on { border-color: var(--sky); background: var(--tint); }
+  .proj.on .mark { background: var(--pri); border-color: var(--pri); color: #fff; }
+  .proj.on .no { color: var(--pri-2); }
+  .proj[disabled] { opacity: .45; cursor: not-allowed; }
+  .empty { color: var(--muted); font-size: 14px; padding: 10px 2px; }
+  .locked { color: var(--muted); font-size: 14px; border: 1px dashed var(--line-2); border-radius: 3px; padding: 14px; text-align: center; }
+
+  /* sticky tray */
+  .tray { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); z-index: 10;
+          padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); }
+  .tray .in { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .slots { display: flex; gap: 6px; }
+  .slot { width: 30px; height: 30px; border: 1px dashed var(--line-2); border-radius: 2px; display: grid; place-items: center;
+          font-size: 13px; color: var(--muted); font-weight: 600; }
+  .slot.on { border: 1px solid var(--tint-2); background: var(--tint); color: var(--pri-2); }
+  .tray .count { font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .tray .count b { color: var(--ink); font-size: 15px; }
+  .btn { margin-left: auto; height: 46px; padding: 0 20px; border: 0; border-radius: 3px; background: var(--pri); color: #fff; font-weight: 600;
+         cursor: pointer; white-space: nowrap; font-size: 16px; }
+  .btn:hover { background: var(--pri-2); }
+  .btn:disabled { background: #C9CED1; color: #fff; cursor: not-allowed; }
+  .btn.ghost { background: #fff; color: var(--pri-2); border: 1px solid var(--line-2); }
+
+  /* review */
+  .sheet { position: fixed; inset: 0; background: rgba(21,24,26,.45); z-index: 20; display: none; align-items: flex-end; justify-content: center; }
+  .sheet.show { display: flex; }
+  .sheet .box { background: #fff; width: 100%; max-width: 640px; border-radius: 4px 4px 0 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+                max-height: 92vh; overflow: auto; }
+  .sheet h3 { margin: 0 0 2px; font-size: 20px; color: var(--ink); }
+  .sheet .who { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+  .rank { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 3px; padding: 8px 8px 8px 0; margin-bottom: 8px; }
+  .rank .r { width: 52px; text-align: center; border-right: 1px solid var(--line); }
+  .rank .r b { display: block; font-size: 22px; color: var(--pri); line-height: 1.1; }
+  .rank .r small { font-size: 11px; color: var(--muted); }
+  .rank .t { flex: 1; font-weight: 500; color: var(--ink); line-height: 1.35; }
+  .rank .mv { display: flex; gap: 4px; }
+  .icon { width: 36px; height: 36px; border: 1px solid var(--line-2); background: #fff; border-radius: 2px; display: grid; place-items: center; cursor: pointer; }
+  .icon:disabled { opacity: .3; cursor: default; }
+  .sheet .act { display: flex; gap: 10px; margin-top: 16px; }
+  .sheet .act .btn { margin: 0; flex: 1; }
+  .msg { margin-top: 12px; font-size: 14px; color: var(--err); min-height: 20px; }
+
+  /* done */
+  .done { display: none; }
+  .done.show { display: block; }
+  .done .bigok { border: 1px solid var(--ok); color: var(--ok); background: #F0F8F3; border-radius: 3px; padding: 14px 16px; font-weight: 600; margin-bottom: 14px; }
+  .done ol { margin: 0; padding: 0; list-style: none; counter-reset: r; }
+  .done li { counter-increment: r; display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-weight: 500; }
+  .done li::before { content: counter(r); width: 30px; height: 30px; border-radius: 2px; background: var(--tint); color: var(--pri-2); border: 1px solid var(--tint-2); display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: 0 0 auto; }
+  .done p { color: var(--muted); font-size: 14px; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); padding: 8px 0 0; }
+
+  @media (min-width: 700px) {
+    .hero { padding: 40px 20px 72px; }
+    .hero h1 { font-size: 42px; }
+    .list { grid-template-columns: 1fr 1fr; }
   }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-    padding: 44px 32px; max-width: 480px; width: 100%; text-align: center;
-    box-shadow: 0 8px 30px rgba(15,23,42,.08);
-  }
-  .icon { font-size: 3.4rem; margin-bottom: 8px; }
-  h1 { font-size: 1.5rem; margin: 10px 0 6px; }
-  p { color: var(--muted); margin: 8px 0; font-size: 1rem; }
-  .badge {
-    display: inline-block; margin-top: 18px; padding: 8px 18px;
-    background: #eef2ff; color: var(--brand); border-radius: 999px;
-    font-weight: 700; font-size: .9rem;
-  }
-  .note { margin-top: 22px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="icon">🗳️✅</div>
-    <h1>การโหวตปิดแล้ว</h1>
-    <p>ขอบคุณทุกคนที่ร่วมโหวตในงานเปิดโครงการ RAISE-2</p>
-    <p>ระบบได้บันทึกคะแนนเรียบร้อยแล้ว</p>
-    <div class="badge">พบกันอีกครั้งตอนปิดโครงการ</div>
-    <p class="note">The vote for the opening event is now closed.<br>Voting will reopen at the project closing event.</p>
+<section class="hero"><div class="in">
+  <div class="eyebrow">RAISE-2 Final Showcase 19.12.2569</div>
+  <h1>Popular Vote</h1>
+  <p>เลือกโปรเจกต์ของเพื่อนที่ชอบที่สุด 5 โปรเจกต์ เรียงจากชอบมากไปน้อย</p>
+  <div class="rules"><span>อันดับ 1 ได้ 5 คะแนน</span><span>อันดับ 5 ได้ 1 คะแนน</span><span>โหวตตนเองไม่ได้</span><span>ส่งซ้ำนับครั้งล่าสุด</span></div>
+</div></section>
+
+<main id="app">
+  <section class="panel" id="p1">
+    <div class="panel-h"><div class="step">1</div><h2>ข้อมูลผู้โหวต</h2></div>
+    <div class="panel-b">
+      <div class="field">
+        <label for="voterId">รหัสผู้เข้ารับการอบรม <small>7 หลัก ขึ้นต้นด้วย 69101</small></label>
+        <input class="inp" id="voterId" inputmode="numeric" maxlength="7" placeholder="69101xx" autocomplete="off">
+        <div class="note" id="idNote"></div>
+      </div>
+      <div class="field">
+        <label for="email">อีเมล <small>ที่ใช้ลงทะเบียนในโครงการ</small></label>
+        <input class="inp" id="email" type="email" inputmode="email" placeholder="name@example.com" autocomplete="email">
+        <div class="note" id="emNote"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p2">
+    <div class="panel-h"><div class="step">2</div><h2>เลือก 5 โปรเจกต์</h2><span class="sub" id="pickSub">กดตามลำดับที่ชอบ</span></div>
+    <div class="panel-b">
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#686B70" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input class="inp" id="q" type="search" placeholder="ค้นหาชื่อโปรเจกต์ หรือลำดับนำเสนอ" autocomplete="off">
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+  </section>
+
+  <section class="panel done" id="done">
+    <div class="panel-b">
+      <div class="bigok">บันทึกคะแนนโหวตเรียบร้อย ขอบคุณที่ร่วมโหวต</div>
+      <ol id="doneList"></ol>
+      <p>ต้องการเปลี่ยน ให้เปิดหน้านี้ใหม่แล้วโหวตอีกครั้ง ระบบนับครั้งล่าสุดครั้งเดียว</p>
+    </div>
+  </section>
+  <footer>RAISE-2 Mae Fah Luang University</footer>
+</main>
+
+<div class="tray" id="tray"><div class="in">
+  <div class="slots" id="slots"></div>
+  <div class="count" id="trayCount"></div>
+  <button class="btn" id="reviewBtn" disabled>ตรวจสอบ</button>
+</div></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="box">
+    <h3 id="sheetTitle">ตรวจสอบก่อนส่ง</h3>
+    <div class="who" id="sheetWho"></div>
+    <div id="rankList"></div>
+    <div class="msg" id="msg"></div>
+    <div class="act">
+      <button class="btn ghost" id="backBtn">แก้ไข</button>
+      <button class="btn" id="sendBtn">ส่งคะแนนโหวต</button>
+    </div>
   </div>
+</div>
+
+<script>
+/* ---------------- CONFIG ----------------
+   WEB_APP_URL = ลิงก์ Web app (ลงท้าย /exec) จาก Apps Script ใน Google Sheet
+   "RAISE-2 Popular Vote Final Showcase 19ธ.ค.69" (โค้ด apps-script-final.gs, ขั้นตอนใน README.md)
+   ส่วน DATA สร้างใหม่ด้วย build_vote.py จากไฟล์ ลิงก์ผลงาน-Showcase-19ธ.ค.69.xlsx */
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyCsvUAIjcf4kQG_3NPQTaXw3ab8exAKrZDpvA5d8L17296dFOKSmyjvaxEWRLAGGrS/exec";
+const ROUND = "final-19dec69";
+const NUM_PICKS = 5;
+/* DATA:BEGIN */
+const VOTER_IDS = ["6910101", "6910102", "6910103", "6910104", "6910105", "6910106", "6910107", "6910108", "6910109", "6910110", "6910111", "6910112", "6910113", "6910114", "6910115", "6910118", "6910119", "6910120", "6910121", "6910122", "6910123", "6910124", "6910125", "6910126", "6910127", "6910128", "6910129", "6910130", "6910131", "6910132", "6910133", "6910134", "6910135", "6910137", "6910138", "6910139", "6910140", "6910141", "6910142", "6910143", "6910144", "6910145", "6910146"];
+const PROJECTS = [
+ {
+  "id": "F-6910141",
+  "name": "AI Life Admin",
+  "order": null,
+  "label": "AI Life Admin"
+ },
+ {
+  "id": "F-6910132",
+  "name": "AI Perfume",
+  "order": null,
+  "label": "AI Perfume"
+ },
+ {
+  "id": "F-6910121",
+  "name": "Align",
+  "order": null,
+  "label": "Align"
+ },
+ {
+  "id": "F-6910128",
+  "name": "Balancer",
+  "order": null,
+  "label": "Balancer"
+ },
+ {
+  "id": "F-6910144",
+  "name": "CurMate",
+  "order": null,
+  "label": "CurMate"
+ },
+ {
+  "id": "F-6910146",
+  "name": "From Hills to Clicks",
+  "order": null,
+  "label": "From Hills to Clicks"
+ },
+ {
+  "id": "F-6910122",
+  "name": "Grade Runway",
+  "order": null,
+  "label": "Grade Runway"
+ },
+ {
+  "id": "F-6910119",
+  "name": "Grant Receipt Assistant",
+  "order": null,
+  "label": "Grant Receipt Assistant"
+ },
+ {
+  "id": "F-6910102",
+  "name": "Herbal Detection",
+  "order": null,
+  "label": "Herbal Detection"
+ },
+ {
+  "id": "F-6910110",
+  "name": "In Focus",
+  "order": null,
+  "label": "In Focus"
+ },
+ {
+  "id": "F-6910131",
+  "name": "JaiFit",
+  "order": null,
+  "label": "JaiFit"
+ },
+ {
+  "id": "F-6910112",
+  "name": "Local Story Hub",
+  "order": null,
+  "label": "Local Story Hub"
+ },
+ {
+  "id": "F-6910127",
+  "name": "MALA Risk Screening",
+  "order": null,
+  "label": "MALA Risk Screening"
+ },
+ {
+  "id": "F-6910101",
+  "name": "Med Link",
+  "order": null,
+  "label": "Med Link"
+ },
+ {
+  "id": "F-6910138",
+  "name": "Mongkol AI",
+  "order": null,
+  "label": "Mongkol AI"
+ },
+ {
+  "id": "F-6910130",
+  "name": "My Today",
+  "order": null,
+  "label": "My Today"
+ },
+ {
+  "id": "F-6910111",
+  "name": "Playground Intelligence",
+  "order": null,
+  "label": "Playground Intelligence"
+ },
+ {
+  "id": "F-6910109",
+  "name": "ProjectPulse AI",
+  "order": null,
+  "label": "ProjectPulse AI"
+ },
+ {
+  "id": "F-6910140",
+  "name": "Projenai",
+  "order": null,
+  "label": "Projenai"
+ },
+ {
+  "id": "F-6910123",
+  "name": "Projexa",
+  "order": null,
+  "label": "Projexa"
+ },
+ {
+  "id": "F-6910126",
+  "name": "SATI",
+  "order": null,
+  "label": "SATI"
+ },
+ {
+  "id": "F-6910139",
+  "name": "SMIS",
+  "order": null,
+  "label": "SMIS"
+ },
+ {
+  "id": "F-6910135",
+  "name": "ST The infrastructure",
+  "order": null,
+  "label": "ST The infrastructure"
+ },
+ {
+  "id": "F-6910145",
+  "name": "Saleng",
+  "order": null,
+  "label": "Saleng"
+ },
+ {
+  "id": "F-6910108",
+  "name": "ScentCraft Cozy App",
+  "order": null,
+  "label": "ScentCraft Cozy App"
+ },
+ {
+  "id": "F-6910120",
+  "name": "Shop Plus Global",
+  "order": null,
+  "label": "Shop Plus Global"
+ },
+ {
+  "id": "F-6910134",
+  "name": "Smart Construction Dashboard",
+  "order": null,
+  "label": "Smart Construction Dashboard"
+ },
+ {
+  "id": "F-6910129",
+  "name": "SmartFitDaily",
+  "order": null,
+  "label": "SmartFitDaily"
+ },
+ {
+  "id": "F-6910107",
+  "name": "Solar Copilot AI",
+  "order": null,
+  "label": "Solar Copilot AI"
+ },
+ {
+  "id": "F-6910142",
+  "name": "Track NCD",
+  "order": null,
+  "label": "Track NCD"
+ },
+ {
+  "id": "F-6910124",
+  "name": "Triple C ดูแลผู้ป่วยหลังออก รพ",
+  "order": null,
+  "label": "Triple C ดูแลผู้ป่วยหลังออก รพ"
+ },
+ {
+  "id": "F-6910106",
+  "name": "War Point",
+  "order": null,
+  "label": "War Point"
+ },
+ {
+  "id": "F-6910137",
+  "name": "autopares ซื้อรถ",
+  "order": null,
+  "label": "autopares ซื้อรถ"
+ },
+ {
+  "id": "F-6910114",
+  "name": "นักมวย",
+  "order": null,
+  "label": "นักมวย"
+ },
+ {
+  "id": "F-6910115",
+  "name": "นับจำนวนครั้ง นักเรียน กายบริหาร",
+  "order": null,
+  "label": "นับจำนวนครั้ง นักเรียน กายบริหาร"
+ },
+ {
+  "id": "F-6910103",
+  "name": "มือถือเครื่องเก่า",
+  "order": null,
+  "label": "มือถือเครื่องเก่า"
+ },
+ {
+  "id": "F-6910143",
+  "name": "ยอดพุ่ง",
+  "order": null,
+  "label": "ยอดพุ่ง"
+ },
+ {
+  "id": "F-6910125",
+  "name": "รักบ้าน CNX",
+  "order": null,
+  "label": "รักบ้าน CNX"
+ },
+ {
+  "id": "F-6910105",
+  "name": "วิกฤตการณ์สายตรวจ",
+  "order": null,
+  "label": "วิกฤตการณ์สายตรวจ"
+ },
+ {
+  "id": "F-6910118",
+  "name": "อสม ฝุ่น ผู้สูงอายุ",
+  "order": null,
+  "label": "อสม ฝุ่น ผู้สูงอายุ"
+ },
+ {
+  "id": "F-6910104",
+  "name": "อุ่นใจ รวมแชท",
+  "order": null,
+  "label": "อุ่นใจ รวมแชท"
+ }
+];
+/* DATA:END */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const UP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F7A6D" stroke-width="2.2"><path d="M6 15l6-6 6 6"/></svg>';
+const DOWN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F7A6D" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>';
+let picks = [];
+const myId = () => $("voterId").value.trim();
+const idOk = () => VOTER_IDS.includes(myId());
+const emOk = () => /^\S+@\S+\.\S+$/.test($("email").value.trim());
+const proj = id => PROJECTS.find(p => p.id === id);
+
+function renderList() {
+  const q = $("q").value.trim().toLowerCase(), me = "F-" + myId();
+  picks = picks.filter(id => id !== me);
+  const full = picks.length >= NUM_PICKS;
+  const items = PROJECTS.filter(p => p.id !== me && (!q || p.label.toLowerCase().includes(q)));
+  $("list").innerHTML = items.map(p => {
+    const r = picks.indexOf(p.id), on = r >= 0;
+    return `<button type="button" class="proj${on ? " on" : ""}" data-id="${p.id}" ${!on && full ? "disabled" : ""} aria-pressed="${on}">
+      <span class="no">${p.order ? String(p.order).padStart(2, "0") : "-"}</span>
+      <span class="nm">${esc(p.name)}</span><span class="mark">${on ? r + 1 : ""}</span></button>`;
+  }).join("") || `<div class="empty">ไม่พบโปรเจกต์ที่ค้นหา</div>`;
+  $("slots").innerHTML = Array.from({ length: NUM_PICKS }, (_, i) => `<div class="slot${i < picks.length ? " on" : ""}">${i + 1}</div>`).join("");
+  const left = NUM_PICKS - picks.length;
+  $("trayCount").innerHTML = left ? `<b>${picks.length}</b>/${NUM_PICKS}` : `<b>ครบแล้ว</b>`;
+  $("pickSub").textContent = left ? `เหลืออีก ${left}` : "ครบแล้ว";
+  $("p2").classList.toggle("done-step", !left);
+  $("reviewBtn").disabled = !!left;
+}
+$("list").addEventListener("click", e => {
+  const b = e.target.closest(".proj"); if (!b || b.disabled) return;
+  const id = b.dataset.id, i = picks.indexOf(id);
+  i >= 0 ? picks.splice(i, 1) : picks.length < NUM_PICKS && picks.push(id);
+  renderList();
+});
+$("q").addEventListener("input", renderList);
+
+function checkP1() {
+  const v = myId(), n = $("idNote"), inp = $("voterId");
+  inp.classList.remove("good", "bad"); n.className = "note"; n.textContent = "";
+  if (idOk()) { inp.classList.add("good"); n.className = "note good"; n.textContent = "รหัสถูกต้อง ระบบซ่อนโปรเจกต์ของคุณแล้ว"; }
+  else if (v.length >= 7) { inp.classList.add("bad"); n.className = "note bad"; n.textContent = "ไม่พบรหัสนี้ในรายชื่อผู้เข้ารับการอบรม"; }
+  $("p1").classList.toggle("done-step", idOk() && emOk());
+}
+$("voterId").addEventListener("input", () => { checkP1(); renderList(); });
+$("email").addEventListener("input", () => { $("email").classList.remove("bad"); $("emNote").textContent = ""; checkP1(); });
+
+function renderRanks() {
+  $("rankList").innerHTML = picks.map((id, i) => `<div class="rank">
+    <div class="r"><b>${i + 1}</b><small>${NUM_PICKS - i} คะแนน</small></div>
+    <div class="t">${esc(proj(id).name)}</div>
+    <div class="mv"><button class="icon" data-up="${i}" ${i === 0 ? "disabled" : ""} aria-label="เลื่อนขึ้น">${UP}</button>
+    <button class="icon" data-down="${i}" ${i === picks.length - 1 ? "disabled" : ""} aria-label="เลื่อนลง">${DOWN}</button></div></div>`).join("");
+}
+$("rankList").addEventListener("click", e => {
+  const b = e.target.closest(".icon"); if (!b) return;
+  const i = +(b.dataset.up ?? b.dataset.down), j = b.dataset.up !== undefined ? i - 1 : i + 1;
+  [picks[i], picks[j]] = [picks[j], picks[i]]; renderRanks(); renderList();
+});
+$("reviewBtn").onclick = () => {
+  if (!idOk()) { $("voterId").focus(); checkP1(); if (!myId()) { $("idNote").className = "note bad"; $("idNote").textContent = "กรุณากรอกรหัสผู้เข้ารับการอบรม"; } window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (!emOk()) { $("email").classList.add("bad"); $("emNote").className = "note bad"; $("emNote").textContent = "กรุณากรอกอีเมลให้ถูกต้อง"; $("email").focus(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  $("sheetWho").textContent = `รหัส ${myId()}  ${$("email").value.trim()}`;
+  $("msg").textContent = ""; renderRanks(); $("sheet").classList.add("show");
+};
+$("backBtn").onclick = () => $("sheet").classList.remove("show");
+$("sheet").addEventListener("click", e => { if (e.target.id === "sheet") $("sheet").classList.remove("show"); });
+
+$("sendBtn").onclick = async () => {
+  const voterId = myId(), email = $("email").value.trim();
+  if (picks.length !== NUM_PICKS || picks.includes("F-" + voterId)) { $("msg").textContent = "รายการโหวตไม่ถูกต้อง กรุณาเลือกใหม่"; return; }
+  const rows = picks.map((pid, i) => ({ rank: i + 1, projectId: pid, projectName: proj(pid).name }));
+  if (WEB_APP_URL.startsWith("PASTE_")) { $("msg").textContent = "ระบบยังไม่เปิดรับโหวต (ยังไม่ได้ตั้งค่าปลายทาง)"; return; }
+  const btn = $("sendBtn"); btn.disabled = true; btn.textContent = "กำลังส่ง...";
+  try {
+    await fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ submittedAt: new Date().toISOString(), round: ROUND, email, voterId, picks: rows }) });
+    $("sheet").classList.remove("show"); $("tray").style.display = "none";
+    $("p1").style.display = "none"; $("p2").style.display = "none";
+    $("doneList").innerHTML = rows.map(r => `<li>${esc(r.projectName)}</li>`).join("");
+    $("done").classList.add("show"); window.scrollTo({ top: 0 });
+  } catch (err) {
+    $("msg").textContent = "ส่งไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วกดส่งอีกครั้ง";
+    btn.disabled = false; btn.textContent = "ส่งคะแนนโหวต";
+  }
+};
+renderList();
+</script>
 </body>
 </html>
